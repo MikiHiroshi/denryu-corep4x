@@ -1,0 +1,50 @@
+# M5Stack CoreP4X (ESP32-P4, 16 MB flash, 32 MB PSRAM).
+# After changing this file delete sdkconfig, or the change is not seen.
+CONFIG_IDF_TARGET="esp32p4"
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_400=y
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+# The CoreP4X brings out USB-C only; the generic target would use UART0
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+# Code and constants are read from flash through the cache: QIO at 80 MHz
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+
+# The panel framebuffer and whatever the application puts there live in
+# PSRAM; the code runs from PSRAM too (faster than flash)
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_HEX=y
+CONFIG_SPIRAM_SPEED_200M=y
+CONFIG_SPIRAM_XIP_FROM_PSRAM=y
+
+CONFIG_CACHE_L2_CACHE_256KB=y
+CONFIG_CACHE_L2_CACHE_LINE_128B=y
+
+# Reaches the whole tree: the frame time is spent in ShapoGFX's rasterizer
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+
+CONFIG_FREERTOS_HZ=1000
+
+# app::setup() and app::update() run on the main task
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=24576
+
+# The cores that draw do not yield for long, so the watchdog would fire on
+# whichever one the idle task never reaches
+CONFIG_ESP_TASK_WDT_INIT=n
+
+# ESP-IDF 5.5.7 のブートローダーは 0x6000 バイトを超えるため、
+# パーティション表を 0x9000 に移し、アプリ領域は 4 MB とする
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_PARTITION_TABLE_OFFSET=0x9000
+# LP RAM のスタックでは PIE 命令が落ちるため、ヒープに使わせない
+CONFIG_ESP_SYSTEM_ALLOW_RTC_FAST_MEM_AS_HEAP=n
+
+# ShapoGFX: the strips are RGB565_SWAPPED (the byte order the panel takes);
+# the pixel formats nothing draws into come out. Keep these in step with
+# tools/preview.py, which builds the preview with the same options.
+CONFIG_SHAPOGFX_FORMAT_GRAY1=n
+CONFIG_SHAPOGFX_FORMAT_RGB444=n
+
+# 使う機能: 独自シェーダー(鱗と海)。頂点色は 4 画素ごとに更新
+CONFIG_SHAPOGFX3D_SHADER=y
+CONFIG_SHAPOGFX3D_GOURAUD_STEP=4

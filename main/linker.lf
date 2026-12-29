@@ -1,0 +1,10 @@
+# 画素ごとに回る処理を内蔵 RAM に置く。PSRAM 上のコードは、絵のデータと
+# 256 KB の L2 キャッシュを取り合うため
+[mapping:denryu]
+archive: libmain.a
+entries:
+    shaders (noflash_text)
+[mapping:shapogfx3d]
+archive: libshapo-gfx.a
+entries:
+    gfx3d (noflash_text)
